@@ -1,3 +1,4 @@
+from evaluation_data import validate_independent_evaluation
 
 """
 Detailed evaluation of the BERT + LoRA helpdesk classifier.
@@ -57,6 +58,22 @@ def main():
         default="data/helpdesk_dataset.json",
     )
 
+
+    parser.add_argument(
+        "--eval_data_path",
+        type=str,
+        default=None,
+        help="Optional independent evaluation dataset.",
+    )
+
+    parser.add_argument(
+        "--additional_data_path",
+        type=str,
+        default="data/helpdesk_additions_v0.2.json",
+        help="Additional training data used for overlap checks.",
+    )
+
+
     parser.add_argument(
         "--base_model",
         type=str,
@@ -72,16 +89,42 @@ def main():
             f"Checkpoint directory not found: {checkpoint_dir}"
         )
 
-    # Reconstruct the original fixed test split
+
+    # Load the original dataset
     with open(args.data_path, "r", encoding="utf-8") as file:
         original_data = json.load(file)
 
-    _, _, test_data = split_helpdesk_data(
-        original_data=original_data,
-        additional_data=[],
-        label_to_id=LABEL2ID,
-        seed=42,
-    )
+    if args.eval_data_path:
+        # Use an independent evaluation dataset
+        with open(args.eval_data_path, "r", encoding="utf-8") as file:
+            test_data = json.load(file)
+
+        with open(
+            args.additional_data_path, "r", encoding="utf-8"
+        ) as file:
+            additional_data = json.load(file)
+
+        validate_independent_evaluation(
+            evaluation_data=test_data,
+            original_data=original_data,
+            additional_data=additional_data,
+            label_to_id=LABEL2ID,
+        )
+
+        print("Evaluation mode: independent dataset")
+        print(f"Evaluation file: {args.eval_data_path}")
+
+    else:
+        # Preserve the original controlled test split
+        _, _, test_data = split_helpdesk_data(
+            original_data=original_data,
+            additional_data=[],
+            label_to_id=LABEL2ID,
+            seed=42,
+        )
+
+        print("Evaluation mode: controlled test split")
+
 
     texts = [item["text"] for item in test_data]
     true_labels = [LABEL2ID[item["label"]] for item in test_data]
