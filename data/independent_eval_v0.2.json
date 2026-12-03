@@ -1,0 +1,243 @@
+
+[
+  {
+    "text": "My corporate password expired overnight, and I need a new one to sign in to the payroll system.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "I cannot remember the password for my company account. Please help me reset it.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "The authentication page requires a password change because my existing password is too old.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "I forgot the passphrase for my remote desktop account and need to recover it.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "Can IT issue a password reset for my employee login? I no longer know the current password.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "The system rejected my old password after its expiration date. I need to create a replacement.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "I lost the password used to unlock my corporate email profile and need assistance recovering access.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "My temporary account password has expired before I could change it. Please reset the credentials.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "The service desk told me my password must be renewed before the next login. Can you initiate that reset?",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "I wrote down the wrong login password for my workstation account and need a new password generated.",
+    "label": "PASSWORD_RESET"
+  },
+  {
+    "text": "My credentials are accepted, but I do not have permission to open the department's shared financial dashboard.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "I joined the analytics team yesterday and need the appropriate role assigned in our reporting platform.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "The project repository says I have read-only privileges, but my job requires permission to push changes.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "Please grant me access to the private folder containing our team's approved contracts.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "I can log into the application successfully, but the export function is disabled for my account.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "The shared calendar is visible, but I cannot edit events because my account lacks the required rights.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "An administrator needs to add me to the development environment's authorized users group.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "I received an authorization denied message when attempting to read documents from the legal department workspace.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "My account can view customer records but cannot update them. Please review my application permissions.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "The internal knowledge base restricts several articles to managers, and I need approval for that content.",
+    "label": "ACCESS_ISSUE"
+  },
+  {
+    "text": "The cooling fan in my company laptop makes a grinding noise and sometimes stops spinning.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "My external monitor displays vertical colored lines even when connected to another computer.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "The laptop charging connector feels loose, and the battery stops charging whenever the cable moves.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "Several buttons on the office mouse have stopped clicking even after replacing its batteries.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "The docking station no longer detects any USB devices connected through its ports.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "Our meeting room projector produces a completely black image despite receiving a valid video signal.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "The built-in webcam shows severe image distortion in every video conferencing application.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "The barcode scanner's trigger button is physically broken and no longer activates the scanning beam.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "My laptop trackpad stopped registering movement, although an external mouse still functions normally.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "The office printer repeatedly jams because its paper feed roller appears damaged.",
+    "label": "HARDWARE_FAILURE"
+  },
+  {
+    "text": "Please install the approved database management client on my new development workstation.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "I need the company's licensed diagramming application installed before tomorrow's architecture workshop.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "Can the service desk deploy the latest supported version of the Java development kit to my laptop?",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "The replacement computer does not include our standard PDF editing program. Please install it.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "I need the approved VPN client application installed on a freshly configured Windows machine.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "Please add the corporate password management application to my new MacBook.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "Our data analysis team needs the statistical computing package deployed to a shared workstation.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "The old version of our CAD application was removed during migration. I need the supported release installed.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "Could IT install the approved desktop note-taking tool for the project management department?",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "I need the standard terminal emulator software set up on my newly issued office computer.",
+    "label": "SOFTWARE_INSTALL"
+  },
+  {
+    "text": "The wired office network experiences heavy packet loss whenever multiple employees join video calls.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "My Wi-Fi connection disconnects every few minutes in the east wing of the building.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "Latency to the internal application server has increased significantly since the network maintenance.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "The VPN tunnel keeps dropping during file transfers, even though my home internet remains connected.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "Employees on the third floor are reporting extremely slow network upload speeds this morning.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "DNS lookups fail intermittently on the company network, preventing several websites from resolving.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "Remote desktop sessions become unusably slow when connected through the office wireless network.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "Our branch office is experiencing unstable connectivity to the headquarters network gateway.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "Network monitoring shows repeated connection timeouts between the warehouse and the main server room.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "The conference room internet connection frequently freezes during live presentations due to high network delay.",
+    "label": "NETWORK_LATENCY"
+  },
+  {
+    "text": "What are the official working hours of the company's IT service desk?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "Where can I find the organization's current information security guidelines?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "How long does IT normally retain backups of employee home directories?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "What is the recommended procedure for returning company equipment when leaving the organization?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "Could you explain the process for requesting approval to purchase a new business laptop?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "Where is the internal documentation describing the supported operating systems for employees?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "How should employees report a suspicious email that might be a phishing attempt?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "When is the next scheduled maintenance window for the company's IT infrastructure?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "What is the standard response time for a low-priority technical support request?",
+    "label": "GENERAL_QUERY"
+  },
+  {
+    "text": "Where can new employees read the policy for using personal devices at work?",
+    "label": "GENERAL_QUERY"
+  }
+]
