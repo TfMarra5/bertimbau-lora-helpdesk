@@ -7,9 +7,27 @@ Ticket Intent Classification & Automated Routing Simulator.
 
 import os
 import sys
-import torch
+from functools import lru_cache
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+PROJECT_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..")
+)
+
+sys.path.insert(0, PROJECT_ROOT)
+
+from src.inference import load_model, predict_intent
+
+ADAPTER_PATH = os.path.join(
+    PROJECT_ROOT,
+    "checkpoints",
+    "controlled-expanded-180",
+)
+
+
+@lru_cache(maxsize=1)
+def get_cached_model():
+    """Load the trained model once and reuse it."""
+    return load_model(ADAPTER_PATH)
 
 try:
     import gradio as gr
@@ -65,68 +83,114 @@ ROUTING_INFO = {
     }
 }
 
-
 def classify_ticket(ticket_text: str):
     if not ticket_text or not ticket_text.strip():
         return {}, "Please provide a ticket description."
 
-    text_lower = ticket_text.lower()
-
-    prediction_source = "BERT + LoRA"
-    # Model inference if checkpoints exist, otherwise rule-based confidence simulator
-    adapter_path = "checkpoints/bert-lora-helpdesk"
-    use_model = os.path.exists(adapter_path)
-
-    if use_model:
+    if os.path.isdir(ADAPTER_PATH):
         try:
-            from transformers import AutoTokenizer, AutoModelForSequenceClassification
-            from peft import PeftModel
+            model, tokenizer, device = get_cached_model()
 
-            tokenizer = AutoTokenizer.from_pretrained(adapter_path)
-            base_model = AutoModelForSequenceClassification.from_pretrained(
-                "bert-base-uncased", num_labels=len(LABELS)
+            predicted_label, _, probabilities = predict_intent(
+                ticket_text,
+                model,
+                tokenizer,
+                device,
             )
-            model = PeftModel.from_pretrained(base_model, adapter_path)
-            model.eval()
 
-            inputs = tokenizer(ticket_text, return_tensors="pt", truncation=True, max_length=128)
-            with torch.no_grad():
-                probs = torch.softmax(model(**inputs).logits, dim=-1).squeeze().tolist()
+            scores = {
+                label: float(probabilities[index].item())
+                for index, label in enumerate(LABELS)
+            }
 
-            scores = {LABELS[i]: float(probs[i]) for i in range(len(LABELS))}
+            prediction_source = (
+                "BERT + LoRA — Expanded Model v0.2"
+            )
+
         except Exception as error:
-            print(f"[WARNING] Model inference failed: {error}")
-            scores = simulate_scores(text_lower)
-            prediction_source = "DEMO MODE (rule-based)"
-    else:
-        scores = simulate_scores(text_lower)
-        prediction_source = "DEMO MODE (rule-based)"
+            print(f"[ERROR] Model inference failed: {error}")
 
-    best_label = max(scores, key=scores.get)
+            return {}, """
+            <div style="padding: 16px; color: #991b1b;">
+                <strong>Model inference unavailable.</strong>
+                <p>The trained model could not complete the request.</p>
+                <p>No rule-based prediction was substituted.</p>
+                <p>Check the application terminal for details.</p>
+            </div>
+            """
+
+    else:
+        scores = simulate_scores(ticket_text.lower())
+        predicted_label = max(scores, key=scores.get)
+
+        prediction_source = (
+            "DEMO MODE — Rule-Based Simulation "
+            "(Trained checkpoint not found)"
+        )
+
+    best_label = predicted_label
     best_score = scores[best_label] * 100.0
 
     route = ROUTING_INFO.get(best_label, {})
-    routing_html = f"""
-    <div style="padding: 16px; border-radius: 8px; border: 1px solid #e0e0e0; background-color: #f9fafb; color: #1f2937;">
 
-        <p style="color: #1f2937; margin-top: 0;">
-            <strong style="color: #1f2937 !important;">Prediction Source:</strong> {prediction_source}
+
+    routing_html = f"""
+    <div style="
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #374151;
+        background-color: #1f2937;
+        color: #f9fafb !important;
+    ">
+
+        <p style="color: #f9fafb !important; margin-top: 0;">
+            <strong style="color: #f9fafb !important;">
+                Prediction Source:
+            </strong>
+            {prediction_source}
         </p>
 
-        <h3 style="margin-top: 0; color: #1e3a8a;">
-            {route.get('icon', '')} Intent: {best_label} ({best_score:.1f}% Score)
+        <h3 style="color: #93c5fd !important; margin-top: 16px;">
+            {route.get('icon', '')}
+            Intent: {best_label}
+            ({best_score:.1f}% Score)
         </h3>
 
-        <p style="color: #1f2937;">
-            <strong style="color: #1f2937 !important;">🏢 Automated Routing Target:</strong> {route.get('team', 'Unassigned')}
+        <p style="color: #cbd5e1 !important; font-size: 12px;">
+            Scores are not calibrated confidence estimates.
         </p>
 
-        <p style="color: #1f2937;">
-            <strong style="color: #1f2937 !important;">⏱️ Target Resolution SLA:</strong> {route.get('sla', 'Standard')}
+        <hr style="border: 0; border-top: 1px solid #374151; margin: 16px 0;">
+
+        <p style="color: #f9fafb !important;">
+            <strong style="color: #f9fafb !important;">
+                Suggested Routing Target:
+            </strong>
+            {route.get('team', 'Unassigned')}
         </p>
 
-        <p style="color: #1f2937;">
-            <strong style="color: #1f2937 !important;">⚡ Action Plan:</strong> {route.get('action', 'Manual review')}
+        <p style="color: #f9fafb !important;">
+            <strong style="color: #f9fafb !important;">
+                Illustrative SLA:
+            </strong>
+            {route.get('sla', 'Standard')}
+        </p>
+
+        <p style="color: #f9fafb !important;">
+            <strong style="color: #f9fafb !important;">
+                Suggested Action (Simulation):
+            </strong>
+            {route.get('action', 'Manual review')}
+        </p>
+
+        <hr style="border: 0; border-top: 1px solid #374151; margin: 16px 0;">
+
+        <p style="
+            color: #cbd5e1 !important;
+            font-size: 12px;
+            margin-bottom: 0;
+        ">
+            Educational prototype. No real tickets are dispatched.
         </p>
 
     </div>
@@ -154,12 +218,13 @@ def simulate_scores(text: str):
     return {k: v / total for k, v in scores.items()}
 
 
+
 def build_app():
     custom_css = """
     .gradio-container { max-width: 900px !important; margin: auto; }
     """
 
-    with gr.Blocks(title="IT Helpdesk AI - LoRA BERT", css=custom_css) as demo:
+    with gr.Blocks(title="IT Helpdesk AI - LoRA BERT") as demo:
         gr.Markdown(
             """
             # 🤖 Enterprise IT Helpdesk Intent Classifier
@@ -169,6 +234,7 @@ def build_app():
         )
 
         with gr.Row():
+
             with gr.Column(scale=3):
                 ticket_input = gr.Textbox(
                     label="Enter IT Support Request",
@@ -191,8 +257,14 @@ def build_app():
                 )
 
             with gr.Column(scale=2):
-                label_output = gr.Label(num_top_classes=3, label="Classification Scores")
-                routing_output = gr.HTML(label="Automated Dispatch Details")
+                label_output = gr.Label(
+                    num_top_classes=3,
+                    label="Classification Scores (Not Calibrated)"
+                )
+
+                routing_output = gr.HTML(
+                    label="Suggested Routing — Simulation"
+                )
 
         submit_btn.click(
             fn=classify_ticket,
@@ -200,9 +272,9 @@ def build_app():
             outputs=[label_output, routing_output]
         )
 
-    return demo
+    return demo, custom_css
 
 
 if __name__ == "__main__":
-    app = build_app()
-    app.launch()
+    app, custom_css = build_app()
+    app.launch(css=custom_css)
