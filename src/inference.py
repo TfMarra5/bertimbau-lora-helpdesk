@@ -56,9 +56,9 @@ def predict_intent(text: str, model, tokenizer, device):
         outputs = model(**inputs)
         probs = torch.softmax(outputs.logits, dim=-1).squeeze()
         best_class = torch.argmax(probs).item()
-        confidence = probs[best_class].item() * 100
+        score = probs[best_class].item() * 100
 
-    return LABELS[best_class], confidence, probs
+    return LABELS[best_class], score, probs
 
 
 def interactive_chat(model, tokenizer, device):
@@ -76,10 +76,10 @@ def interactive_chat(model, tokenizer, device):
                 print("👋 Goodbye!")
                 break
 
-            intent, conf, all_probs = predict_intent(user_input, model, tokenizer, device)
+            intent, score, all_probs = predict_intent(user_input, model, tokenizer, device)
             desc = LABEL_DESCRIPTIONS.get(intent, intent)
 
-            print(f"🎯 Identified Intent: {intent} ({conf:.2f}%)")
+            print(f"🎯 Identified Intent: {intent} ({score:.2f}% uncalibrated score)")
             print(f"📌 Category: {desc}")
 
             # Top-2 alternatives
@@ -98,7 +98,7 @@ def main():
     parser.add_argument(
         "--adapter_path",
         type=str,
-        default="checkpoints/bert-lora-helpdesk",
+        default="checkpoints/controlled-expanded-180",
         help="Local path to LoRA checkpoint or Hugging Face Hub repo ID"
     )
     parser.add_argument(

@@ -11,6 +11,7 @@ import argparse
 import numpy as np
 import torch
 from datasets import Dataset
+from data_split import split_helpdesk_data
 from transformers import (
     AutoTokenizer,
     AutoModelForSequenceClassification,
@@ -25,7 +26,6 @@ from peft import (
     get_peft_model
 )
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
-from sklearn.model_selection import train_test_split
 
 # Official classification labels
 LABELS = [
@@ -67,6 +67,12 @@ def main():
     parser = argparse.ArgumentParser(description="LoRA Fine-Tuning on BERT for IT Helpdesk")
     parser.add_argument("--base_model", type=str, default="bert-base-uncased")
     parser.add_argument("--data_path", type=str, default="data/helpdesk_dataset.json")
+    parser.add_argument(
+        "--additional_data_path",
+        type=str,
+        default=None,
+        help="Optional JSON file containing additional labeled tickets"
+    )
     parser.add_argument("--output_dir", type=str, default="checkpoints/bert-lora-helpdesk")
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--batch_size", type=int, default=8)
@@ -80,35 +86,71 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"🚀 Active device: {device}")
 
-    # 1. Load dataset
-    print(f"\n📂 Loading dataset from: {args.data_path}")
+    # 1. Load original dataset
+    print(f"\n📂 Loading original dataset from: {args.data_path}")
+
     with open(args.data_path, "r", encoding="utf-8") as f:
-        raw_data = json.load(f)
+        original_data = json.load(f)
 
-    texts = [item["text"] for item in raw_data]
-    labels = [LABEL2ID[item["label"]] for item in raw_data]
+    if not isinstance(original_data, list):
+        raise ValueError("The original dataset must be a JSON array.")
 
-    dataset = Dataset.from_dict({"text": texts, "label": labels})
+    # Load optional additional training data
+    additional_data = []
 
-    # Split 70% train / 30% holdout
-    train_indices, holdout_indices = train_test_split(
-        np.arange(len(dataset)),
-        test_size=0.30,
-        random_state=42,
-        stratify=labels
+    if args.additional_data_path:
+        print(f"📂 Loading additional training data from: {args.additional_data_path}")
+
+        with open(args.additional_data_path, "r", encoding="utf-8") as f:
+            additional_data = json.load(f)
+
+        if not isinstance(additional_data, list):
+            raise ValueError("The additional dataset must be a JSON array.")
+
+    # Validate both datasets
+    all_data = original_data + additional_data
+
+    for index, item in enumerate(all_data, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Invalid record at position {index}.")
+
+        if not isinstance(item.get("text"), str) or not item["text"].strip():
+            raise ValueError(f"Missing or empty text at position {index}.")
+
+        if item.get("label") not in LABEL2ID:
+            raise ValueError(
+                f"Invalid label at position {index}: {item.get('label')}"
+            )
+
+    normalized_texts = [
+        " ".join(item["text"].casefold().split())
+        for item in all_data
+    ]
+
+    if len(normalized_texts) != len(set(normalized_texts)):
+        raise ValueError("Duplicate ticket texts detected.")
+    # Create fixed data splits for controlled experiments
+    train_records, val_records, test_records = split_helpdesk_data(
+        original_data=original_data,
+        additional_data=additional_data,
+        label_to_id=LABEL2ID,
+        seed=42
     )
 
-    # Split holdout into validation and test sets
-    val_indices, test_indices = train_test_split(
-        holdout_indices,
-        test_size=0.50,
-        random_state=42,
-        stratify=[labels[i] for i in holdout_indices]
-    )
+    # Convert records into Hugging Face datasets
+    def to_hf_dataset(records):
+        return Dataset.from_dict({
+            "text": [item["text"] for item in records],
+            "label": [LABEL2ID[item["label"]] for item in records]
+        })
 
-    train_ds = dataset.select(train_indices.tolist())
-    eval_ds = dataset.select(val_indices.tolist())
-    test_ds = dataset.select(test_indices.tolist())
+    train_ds = to_hf_dataset(train_records)
+    eval_ds = to_hf_dataset(val_records)
+    test_ds = to_hf_dataset(test_records)
+
+    print(f"\n✅ Original tickets: {len(original_data)}")
+    print(f"✅ Additional training tickets: {len(additional_data)}")
+    print(f"✅ Total available tickets: {len(all_data)}")
 
     print(
         f"   Train: {len(train_ds)} | "

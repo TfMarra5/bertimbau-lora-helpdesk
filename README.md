@@ -440,6 +440,96 @@ The interface identifies the prediction source to distinguish model inference fr
 
 ---
 
+
+## Trained Model — v0.2.0
+
+The v0.2.0 release provides a trained BERT + LoRA adapter
+for classifying English IT helpdesk tickets.
+
+### Model Information
+
+| Property | Value |
+|---|---|
+| Base model | bert-base-uncased |
+| Fine-tuning | LoRA (PEFT) |
+| LoRA rank | 8 |
+| LoRA alpha | 16 |
+| Adapter weights | 1,204,976 bytes |
+| Distribution ZIP | 1,324,394 bytes |
+| Categories | 6 |
+| Training dataset | 153 synthetic tickets |
+| Model status | Experimental |
+
+The original BERT model weights are not included.
+
+### Download the Adapter
+
+The trained adapter is intended to be distributed through
+GitHub Releases as:
+
+`bert-lora-helpdesk-v0.2.0-adapter.zip`
+
+Until the v0.2.0 release is published, this archive is
+not available for download from GitHub.
+
+### Installation
+
+After downloading the archive, extract it into the
+project's `checkpoints/` directory.
+
+Expected structure:
+
+    checkpoints/
+        controlled-expanded-180/
+            adapter_config.json
+            adapter_model.safetensors
+            README.md
+            tokenizer.json
+            tokenizer_config.json
+
+The Gradio application automatically detects the adapter
+at this location.
+
+### Verify Download Integrity
+
+Before extracting the ZIP, verify its SHA-256 checksum:
+
+    Get-FileHash .\bert-lora-helpdesk-v0.2.0-adapter.zip -Algorithm SHA256
+
+Expected SHA-256:
+
+    1999EF58B8EB91F0EF96F34101C8A9EC47E3B08F46963E42E5EE0289081E974A
+
+### Run the Application
+
+After setting up the Python environment and dependencies:
+
+    python src/app.py
+
+Open the local address displayed by Gradio.
+
+The application uses the expanded BERT + LoRA checkpoint
+when the adapter is installed.
+
+Without the adapter, the Gradio application provides
+a clearly labeled rule-based demonstration mode.
+
+### Command-Line Inference
+
+    python src/inference.py --adapter_path checkpoints/controlled-expanded-180
+
+The base BERT model must also be available. It may be
+downloaded from Hugging Face when first loaded.
+
+### Limitations
+
+- The model was trained using synthetic helpdesk tickets.
+- Evaluation results do not establish production readiness.
+- Softmax scores are not calibrated confidence estimates.
+- Suggested routing actions and SLAs are simulations.
+- No real helpdesk tickets are automatically dispatched.
+
+
 ## 🗺️ Development Roadmap
 
 ### v0.1.0 — Initial Prototype
@@ -452,13 +542,66 @@ The interface identifies the prediction source to distinguish model inference fr
 - Preliminary classification evaluation.
 - Initial experiment reproducibility improvements.
 
-### v0.2.0 — Dataset Improvement (Planned)
 
-- Expand the helpdesk ticket dataset.
-- Define consistent category labeling rules.
-- Include more realistic and diverse ticket descriptions.
-- Improve handling of ambiguous requests.
-- Prepare new independent evaluation data.
+### v0.2.0 — Expanded Dataset & Evaluation (Implemented, Unreleased)
+
+Version 0.2 development is implemented on the
+`feat/dataset-v0.2` branch.
+
+**Dataset improvements:**
+- Expanded the dataset from 90 to 180 synthetic helpdesk tickets.
+- Maintained balanced representation of the six categories.
+- Introduced documented labeling guidelines.
+- Added reproducible dataset splitting with seed 42.
+- Restricted additional examples to the training split.
+- Added automated dataset integrity and evaluation tests.
+
+**Controlled experiments:**
+
+Both experiments used the same 13 validation and 14 test tickets.
+
+| Metric | Original Dataset | Expanded Dataset |
+|---|---:|---:|
+| Training examples | 63 | 153 |
+| Accuracy | 57.14% | 92.86% |
+| Precision Macro | 69.44% | 94.44% |
+| Recall Macro | 58.33% | 91.67% |
+| F1 Macro | 58.97% | 91.11% |
+
+**Additional synthetic evaluation:**
+
+The frozen expanded model was evaluated on 60 newly created
+synthetic helpdesk tickets, with 10 examples per category.
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 96.67% |
+| Precision Macro | 96.82% |
+| Recall Macro | 96.67% |
+| F1 Macro | 96.66% |
+| Correct predictions | 58/60 |
+
+These results are exploratory. The additional evaluation
+examples were generated synthetically after earlier model
+results had been examined. They do not establish performance
+on real-world helpdesk tickets.
+
+**Application integration:**
+- Updated Gradio to use the expanded LoRA checkpoint.
+- Reused the loaded model between predictions.
+- Improved error handling and prediction-source transparency.
+- Updated routing display and dark-theme readability.
+- Identified output scores as uncalibrated.
+- Preserved rule-based demonstration mode when the model
+  checkpoint is unavailable.
+
+**Documentation:**
+- [Controlled Experiments](docs/controlled_experiments_v0.2.md)
+- [Independent Evaluation Protocol](docs/independent_evaluation_protocol.md)
+- [Synthetic Evaluation Results](docs/independent_evaluation_results_v0.2.md)
+
+The project remains an experimental prototype and is not
+validated for production deployment.
 
 ### v0.3.0 — Evaluation & Benchmarking (Planned)
 
