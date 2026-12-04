@@ -440,6 +440,96 @@ The interface identifies the prediction source to distinguish model inference fr
 
 ---
 
+
+## Trained Model — v0.2.0
+
+The v0.2.0 release provides a trained BERT + LoRA adapter
+for classifying English IT helpdesk tickets.
+
+### Model Information
+
+| Property | Value |
+|---|---|
+| Base model | bert-base-uncased |
+| Fine-tuning | LoRA (PEFT) |
+| LoRA rank | 8 |
+| LoRA alpha | 16 |
+| Adapter weights | 1,204,976 bytes |
+| Distribution ZIP | 1,324,394 bytes |
+| Categories | 6 |
+| Training dataset | 153 synthetic tickets |
+| Model status | Experimental |
+
+The original BERT model weights are not included.
+
+### Download the Adapter
+
+The trained adapter is intended to be distributed through
+GitHub Releases as:
+
+`bert-lora-helpdesk-v0.2.0-adapter.zip`
+
+Until the v0.2.0 release is published, this archive is
+not available for download from GitHub.
+
+### Installation
+
+After downloading the archive, extract it into the
+project's `checkpoints/` directory.
+
+Expected structure:
+
+    checkpoints/
+        controlled-expanded-180/
+            adapter_config.json
+            adapter_model.safetensors
+            README.md
+            tokenizer.json
+            tokenizer_config.json
+
+The Gradio application automatically detects the adapter
+at this location.
+
+### Verify Download Integrity
+
+Before extracting the ZIP, verify its SHA-256 checksum:
+
+    Get-FileHash .\bert-lora-helpdesk-v0.2.0-adapter.zip -Algorithm SHA256
+
+Expected SHA-256:
+
+    1999EF58B8EB91F0EF96F34101C8A9EC47E3B08F46963E42E5EE0289081E974A
+
+### Run the Application
+
+After setting up the Python environment and dependencies:
+
+    python src/app.py
+
+Open the local address displayed by Gradio.
+
+The application uses the expanded BERT + LoRA checkpoint
+when the adapter is installed.
+
+Without the adapter, the Gradio application provides
+a clearly labeled rule-based demonstration mode.
+
+### Command-Line Inference
+
+    python src/inference.py --adapter_path checkpoints/controlled-expanded-180
+
+The base BERT model must also be available. It may be
+downloaded from Hugging Face when first loaded.
+
+### Limitations
+
+- The model was trained using synthetic helpdesk tickets.
+- Evaluation results do not establish production readiness.
+- Softmax scores are not calibrated confidence estimates.
+- Suggested routing actions and SLAs are simulations.
+- No real helpdesk tickets are automatically dispatched.
+
+
 ## 🗺️ Development Roadmap
 
 ### v0.1.0 — Initial Prototype
