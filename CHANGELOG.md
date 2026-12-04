@@ -10,6 +10,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 - Expanded the synthetic helpdesk dataset from 90 to 180 tickets.
 - Added 90 labeled training examples across six categories.
@@ -61,9 +63,8 @@ Additional evaluation using 60 synthetic tickets:
 - Real-world helpdesk performance remains unverified.
 - Classification scores are not calibrated probabilities.
 - Routing actions and SLAs are illustrative simulations.
-- The trained adapter is not yet distributed with the repository.
+- Trained adapter weights are not stored in Git; the release ZIP will be distributed as a GitHub Release asset.
 - The project remains an experimental prototype.
-
 
 ## [0.1.0] - 2026-11-23
 
